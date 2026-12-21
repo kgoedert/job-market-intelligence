@@ -1,17 +1,26 @@
 package main
 
-import "fmt"
+import (
+	"io"
+	"log"
+	"net/http"
+)
 
 func main() {
-	applicationName := "job market intelligence"
-	language := "Go"
 
-	var desc = buildDescription(applicationName, language)
+	getHealthJobsHandler := func(w http.ResponseWriter, req *http.Request) {
+		io.WriteString(w, "Health Check Successful!")
+	}
 
-	fmt.Print(desc)
-}
+	postHealthJobsHandler := func(w http.ResponseWriter, req *http.Request) {
+		io.WriteString(w, "Health check received!")
+	}
 
-func buildDescription(application, language string) string {
-	return fmt.Sprintf("Building %s with %s!", application, language)
+	mux := http.NewServeMux()
+
+	mux.HandleFunc("GET /health", getHealthJobsHandler)
+	mux.HandleFunc("POST /health", postHealthJobsHandler)
+
+	log.Fatal(http.ListenAndServe(":8080", mux))
 
 }
